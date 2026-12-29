@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DroidDialer calls
+Comment=Rings for incoming phone calls
+Exec=@BIN@/droiddialer --service
+Icon=io.github.therealmatthew4.DroidDialer
+NoDisplay=true

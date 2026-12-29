@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.therealmatthew4.DroidDialer</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT AND Apache-2.0</project_license>
+  <name>DroidDialer</name>
+  <summary>Make and answer phone calls</summary>
+  <developer id="io.github.therealmatthew4"><name>TheRealMatthew4</name></developer>
+  <description>
+    <p>A phone app for Linux phones, with favorites, call history, contacts, blocked numbers and quick replies. It uses ModemManager, so it does not depend on one kind of phone.</p>
+    <p>This is an early version. Do not rely on it as your only way to make emergency calls.</p>
+  </description>
+  <launchable type="desktop-id">io.github.therealmatthew4.DroidDialer.desktop</launchable>
+  <url type="homepage">https://github.com/TheRealMatthew4/DroidDialer</url>
+  <content_rating type="oars-1.1"/>
+  <supports><control>touch</control><control>pointing</control><control>keyboard</control></supports>
+  <requires><display_length compare="ge">360</display_length></requires>
+  <releases><release version="0.1.0" date="2026-12-29"/></releases>
+</component>

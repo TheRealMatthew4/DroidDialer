@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""A sound card with an earpiece, a speaker and a headphone jack, for the tests. Its state is in $FAKE_SOUND."""
+import json, os, sys
+path = os.environ["FAKE_SOUND"]
+d = {"port": "[Out] Earpiece", "mute": False, "jack": False}
+if os.path.exists(path):
+    d.update(json.load(open(path)))
+a = [x for x in sys.argv[1:] if x not in ("-f", "json")]
+if a == ["list", "sinks"]:
+    print(json.dumps([{"name": "hdmi", "ports": [], "active_port": None}, {"name": "card", "active_port": d["port"], "ports": [
+        {"name": "[Out] Earpiece", "description": "Internal Earpiece", "type": "Earpiece", "availability": "availability unknown"},
+        {"name": "[Out] Speaker", "description": "Speaker", "type": "Speaker", "availability": "availability unknown"},
+        {"name": "[Out] Headphones", "description": "Wired", "type": "Headphones",
+         "availability": "available" if d["jack"] else "not available"}]}]))
+elif a == ["get-default-sink"]:
+    print("card")
+elif a[0] == "get-source-mute":
+    print("Mute: " + ("yes" if d["mute"] else "no"))
+elif a[0] == "set-source-mute":
+    d["mute"] = a[2] == "1"
+elif a[0] == "set-sink-port":
+    d["port"] = a[2]
+json.dump(d, open(path + ".new", "w")); os.replace(path + ".new", path)

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=DroidDialer
+GenericName=Phone
+Comment=Make and answer phone calls
+Exec=@BIN@/droiddialer %u
+Icon=io.github.therealmatthew4.DroidDialer
+Terminal=false
+Categories=GTK;Network;Telephony;
+Keywords=phone;call;dial;contacts;
+MimeType=x-scheme-handler/tel;
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;
+X-Phosh-UsesFeedback=true

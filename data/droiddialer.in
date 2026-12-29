@@ -1,0 +1,2 @@
+#!/bin/sh
+PYTHONPATH="@LIB@${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m droiddialer "$@"
