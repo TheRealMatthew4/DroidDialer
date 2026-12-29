@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds DroidDialer.flatpak files, for PCs (x86_64) and phones (aarch64), into the folder given or dist/.
 # The app is plain Python, so nothing is compiled and only the flatpak program is needed.
+# With REPO, a folder, the builds are added to that Flatpak repository; SIGN holds the flatpak options for signing them.
 set -e
 cd "$(dirname "$0")/.."
 ID=io.github.therealmatthew4.DroidDialer
@@ -8,6 +9,8 @@ OUT=${1:-dist}
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 mkdir -p "$OUT"
+REPO=${REPO:-$W/repo}
+URL=https://therealmatthew4.github.io/DroidDialer
 for ARCH in ${ARCHES:-x86_64 aarch64}; do
     B=$W/$ARCH
     mkdir -p "$B/files" "$B/var/tmp"
@@ -25,8 +28,8 @@ for ARCH in ${ARCHES:-x86_64 aarch64}; do
         --system-talk-name=org.freedesktop.ModemManager1 --system-talk-name=net.hadess.SensorProxy \
         --talk-name=org.sigxcpu.Feedback --talk-name=org.mobian_project.CallAudio \
         --talk-name=org.freedesktop.Notifications --filesystem=xdg-music/Ringtones:create > /dev/null
-    flatpak build-export --arch="$ARCH" "$W/repo" "$B" stable > /dev/null
+    flatpak build-export --arch="$ARCH" $SIGN "$REPO" "$B" stable > /dev/null
     flatpak build-bundle --arch="$ARCH" --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-        "$W/repo" "$OUT/DroidDialer-$ARCH.flatpak" $ID stable
+        --repo-url=$URL/repo/ --gpg-keys=flatpak/droiddialer.gpg "$REPO" "$OUT/DroidDialer-$ARCH.flatpak" $ID stable
     echo "$OUT/DroidDialer-$ARCH.flatpak"
 done

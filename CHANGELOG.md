@@ -2,6 +2,7 @@
 
 ## 0.1.2 (2026-12-29)
 - **Flatpak** for phones and PCs, tried on a real phone: a call out, a call in while the app was closed, keypad tones, and switching between speaker and Bluetooth headphones. Earpiece and speaker could not be compared there. On desktops without the background portal it does not start by itself after a restart; the README has a workaround.
+- **Updates:** a signed Flatpak source, so that new versions arrive with `flatpak update`. If you installed a file from the releases page before this was added, install it again once.
 - Fixed: 0.1.1 still called itself 0.1.0 on the About page.
 
 ## 0.1.1 (2026-12-29)

@@ -23,13 +23,15 @@ A phone app for Linux phones: make and answer calls, with favorites, call histor
 
 ### As a Flatpak
 
-Download the file for your device from the [releases page](https://github.com/TheRealMatthew4/DroidDialer/releases): `aarch64` for phones, `x86_64` for PCs. Then:
+On phones and PCs:
 
 ```
-flatpak install --user DroidDialer-aarch64.flatpak
+flatpak install --user https://therealmatthew4.github.io/DroidDialer/DroidDialer.flatpakref
 ```
 
-Open DroidDialer once. After that it waits for calls in the background, also while its window is closed. There are no automatic updates yet. ModemManager must be installed and running on the system.
+Updates then come with `flatpak update` or your software app. The files on the [releases page](https://github.com/TheRealMatthew4/DroidDialer/releases) (`aarch64` for phones, `x86_64` for PCs) do the same.
+
+Open DroidDialer once. After that it waits for calls in the background, also while its window is closed. ModemManager must be installed and running on the system.
 
 **After a restart of the phone** it starts by itself only if the desktop offers this to Flatpaks. If `~/.config/autostart` has no DroidDialer file after the first start, make one:
 
@@ -50,7 +52,7 @@ The Flatpak has made and received a call on one real phone (Moto G Power 2026). 
 - It cannot read the contacts of GNOME Contacts. Import them as a vCard file instead.
 - If the phone falls asleep during a call, let it ask the system to stay awake: `flatpak override --user --system-talk-name=org.freedesktop.login1 io.github.therealmatthew4.DroidDialer`
 
-`flatpak/build.sh` builds the files yourself; it only needs the `flatpak` program.
+`flatpak/build.sh` builds the files yourself; it only needs the `flatpak` program. `flatpak/publish.sh` puts a version into the signed source for updates (branch `gh-pages`).
 
 ### On the system
 
