@@ -21,6 +21,39 @@ A phone app for Linux phones: make and answer calls, with favorites, call histor
 
 ## Install
 
+### As a Flatpak
+
+Download the file for your device from the [releases page](https://github.com/TheRealMatthew4/DroidDialer/releases): `aarch64` for phones, `x86_64` for PCs. Then:
+
+```
+flatpak install --user DroidDialer-aarch64.flatpak
+```
+
+Open DroidDialer once. After that it waits for calls in the background, also while its window is closed. There are no automatic updates yet. ModemManager must be installed and running on the system.
+
+**After a restart of the phone** it starts by itself only if the desktop offers this to Flatpaks. If `~/.config/autostart` has no DroidDialer file after the first start, make one:
+
+```
+mkdir -p ~/.config/autostart
+cat > ~/.config/autostart/io.github.therealmatthew4.DroidDialer.desktop << END
+[Desktop Entry]
+Type=Application
+Name=DroidDialer calls
+Exec=flatpak run io.github.therealmatthew4.DroidDialer --service
+END
+```
+
+The Flatpak has made and received a call on one real phone (Moto G Power 2026). Things to know:
+
+- It may use the modem, the window, sound, notifications, vibration, the proximity sensor and the folder `Music/Ringtones`. It has no internet access.
+- It asks PipeWire for the role of a sound manager. Without it, a Flatpak may not switch between earpiece and speaker.
+- It cannot read the contacts of GNOME Contacts. Import them as a vCard file instead.
+- If the phone falls asleep during a call, let it ask the system to stay awake: `flatpak override --user --system-talk-name=org.freedesktop.login1 io.github.therealmatthew4.DroidDialer`
+
+`flatpak/build.sh` builds the files yourself; it only needs the `flatpak` program.
+
+### On the system
+
 You need Python 3.9 or later, GTK 4.10 or later, PyGObject, ModemManager, and `pactl`.
 
 | System | Packages |
@@ -68,7 +101,7 @@ Please add that output to your report, with the phone, the system and `mmcli -m 
 
 ## How it is built
 
-`service.py` follows ModemManager's calls and serves the app over a private socket; `app.py` is what you see. `make check` runs the call tests against a simulated phone on private message buses, and `tests/screens.sh` takes the pictures above. Neither touches your real modem.
+`service.py` follows ModemManager's calls and serves the app over a private socket; `app.py` is what you see. `make check` runs the call tests against a simulated phone on private message buses, and `tests/screens.sh` takes the pictures above. `tests/flatpak.sh` tries a Flatpak file in the same way. None of them touches your real modem.
 
 ## Licence
 

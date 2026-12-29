@@ -1,6 +1,6 @@
 """The app. The calls themselves are handled by service.py."""
 import array, json, locale, math, os, re, socket, subprocess, sys, time, wave
-from . import APP_ID, NAME, VERSION, socket_path, widgets as M
+from . import APP_ID, FLATPAK, NAME, VERSION, launch, portal, socket_path, widgets as M
 from .numbers import key, pretty, same
 from .widgets import Gdk, Gio, GLib, Gtk, Pango, avatar, box, button, clear, held, ibutton, icon, label, scroller
 
@@ -132,7 +132,10 @@ class Window(M.Base):
         # black, and taking every touch, while the phone is held to an ear
         self.cover = box(cls="dark", visible=False, hexpand=True, vexpand=True)
         self.root.add_overlay(self.cover)
+        self.texting = None
         self.connect_daemon()
+        if FLATPAK:
+            portal.stay_in_background()
         GLib.timeout_add_seconds(1, self.tick)
         self.refresh()
 
@@ -146,8 +149,7 @@ class Window(M.Base):
             self.sock = None
             if time.time() - self.started > 10:              # not running: start it
                 self.started = time.time()
-                subprocess.Popen([sys.executable, "-m", "droiddialer", "--service"], start_new_session=True,
-                                 env=dict(os.environ, PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+                launch("--service")
             return
         self.sock, self.buf = s, b""
         GLib.io_add_watch(s.fileno(), GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, self.incoming)
@@ -737,7 +739,11 @@ class Window(M.Base):
 
     def can_text(self):
         """Is there an app for text messages, such as Chatty? Without one, its buttons are left out."""
-        return Gio.AppInfo.get_default_for_uri_scheme("sms") is not None
+        if not FLATPAK:
+            return Gio.AppInfo.get_default_for_uri_scheme("sms") is not None
+        if self.texting is None:                        # the sandbox does not show other apps, so ask the desktop
+            self.texting = portal.can_open("sms")
+        return self.texting
 
     def message(self, number):
         try:

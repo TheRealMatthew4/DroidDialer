@@ -4,10 +4,10 @@ The app and this service talk through a private socket, one JSON object per line
 dial {number}, answer, hangup, reject (a waiting call), answer_end, hold, swap, merge, dtmf {key}, mute {on},
 output {to}, reject_text {text}, on, seen_calls, delete_calls {times | all}, contact_save {id, name, number},
 contact_delete {id}, contact_star {id, on}, import {path}, block {number, on}, pref {name, value}."""
-import fcntl, json, os, re, signal, socket, subprocess, sys, time
+import fcntl, json, os, re, signal, socket, sys, time
 import gi
 from gi.repository import Gio, GLib
-from . import APP_ID, NAME, addressbook, data_dir, numbers, socket_path, sound, store
+from . import APP_ID, FLATPAK, NAME, addressbook, data_dir, launch, numbers, portal, socket_path, sound, store
 
 MM, MM_PATH = "org.freedesktop.ModemManager1", "/org/freedesktop/ModemManager1"
 VOICE, CALL, MODEM = MM + ".Modem.Voice", MM + ".Call", MM + ".Modem"
@@ -240,8 +240,7 @@ class Service:
 
     def open_app(self):
         try:
-            subprocess.Popen([sys.executable, "-m", "droiddialer"], start_new_session=True,
-                             env=dict(os.environ, PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+            launch()
         except OSError as e:
             log("app:", e)
 
@@ -297,10 +296,14 @@ class Service:
                     GLib.VariantType("(h)"), 0, 3000, None, None)
                 self.awake = fds.get(r.unpack()[0])
             except GLib.Error as e:
-                log("sleep:", plain(e))
-                self.awake = -1                         # do not ask again during this call
+                if not FLATPAK:
+                    log("sleep:", plain(e))
+                # the sandbox has no way to logind unless the user opens it, but some desktops do this for apps
+                self.awake = (FLATPAK and portal.block_sleep("Phone call")) or -1       # -1: do not ask again
         elif not on and self.awake is not None:
-            if self.awake >= 0:
+            if isinstance(self.awake, str):
+                portal.allow_sleep(self.awake)
+            elif self.awake >= 0:
                 os.close(self.awake)
             self.awake = None
 

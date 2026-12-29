@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.2 (2026-12-29)
+- **Flatpak** for phones and PCs, tried on a real phone: a call out, a call in while the app was closed, keypad tones, and switching between speaker and Bluetooth headphones. Earpiece and speaker could not be compared there. On desktops without the background portal it does not start by itself after a restart; the README has a workaround.
+- Fixed: 0.1.1 still called itself 0.1.0 on the About page.
+
 ## 0.1.1 (2026-12-29)
 - **First calls on a real phone**, in both directions, with keypad tones and hanging up from either side. The phone's modem add-on for ModemManager needed fixes first; they are in vegas-arch-linux.
 - Fixed: a long error message made the window wider than the screen and pushed everything to the right.
