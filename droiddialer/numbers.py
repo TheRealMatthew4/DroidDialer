@@ -35,6 +35,6 @@ def same(a, b):
 
 def pretty(number):
     k = key(number)
-    if plus_one() and len(k) == 10 and k.isdigit():
-        return "(%s) %s-%s" % (k[:3], k[3:6], k[6:])
+    if len(k) == 10 and k.isdigit() and (plus_one() or re.fullmatch(r"\+1\d{10}", number)):
+        return ("(%s) %s-%s" if plus_one() else "+1 %s-%s-%s") % (k[:3], k[3:6], k[6:])
     return number

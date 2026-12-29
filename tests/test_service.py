@@ -185,8 +185,11 @@ class Calls(unittest.TestCase):
         self.want(radio="on")
         self.phone.refuse = "Start"
         self.send(cmd="dial", number="5555550123")
-        self.until(lambda: "refused by the network" in self.state.get("note", "") and self.state["call"] == "idle")
+        self.want(call="dialing"); self.until(lambda: self.state["call"] == "idle")
+        self.assertEqual(self.state["note"], "Could not call: refused by the network")     # together, so the app can show it
         self.until(lambda: self.asked("DeleteCall"))
+        self.phone.why = "Couldn't start the call: Unhandled response '+EDMFAPP: 3,21023,\"\",1,0\r\n\r\n+CREG: 6,\"8502\"'"
+        self.send(cmd="dial", number="5555550124"); self.want(call="idle", note="Could not call")    # not the modem's words
         self.phone.refuse = ""
         self.phone.log.clear(); self.call_out()
         self.assertEqual(self.state["note"], "")
@@ -254,6 +257,7 @@ class Plain(unittest.TestCase):
         self.assertFalse(numbers.same("911", "5555550911"))
         self.assertEqual(numbers.clean("+44 (0)20-7946 0123"), "+4402079460123")
         os.environ["LC_ALL"] = "de_DE.UTF-8"
+        self.assertEqual(numbers.pretty("+15555550123"), "+1 555-555-0123")
         self.assertEqual(numbers.pretty("030123456789"), "030123456789")
         self.assertEqual(numbers.key("15151234567"), "15151234567")
 

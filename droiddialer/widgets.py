@@ -96,6 +96,9 @@ def icon(name, px=24):
 
 def label(text, cls=None, **kw):
     kw.setdefault("xalign", 0)
+    if kw.get("wrap"):                                  # one long word must not make the window wider than the screen
+        kw.setdefault("wrap_mode", Pango.WrapMode.WORD_CHAR)
+        kw.setdefault("natural_wrap_mode", Gtk.NaturalWrapMode.WORD)
     w = Gtk.Label(label=text, **kw)
     for c in (cls or "").split():
         w.add_css_class(c)

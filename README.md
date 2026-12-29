@@ -2,7 +2,7 @@
 
 A phone app for Linux phones: make and answer calls, with favorites, call history, contacts, blocked numbers and quick text replies. It talks to **ModemManager**, so it is not tied to one phone or one desktop.
 
-> **Early version. It has not made a call on a real phone yet.** It has only been tested against a simulated modem. **Do not rely on it for emergency calls**: keep another working phone or phone app. Reports from real phones are very welcome.
+> **Early version.** On one real phone (Moto G Power 2026, T-Mobile network, Arch Linux) calls in both directions work, with keypad tones and hanging up from either side. That phone's own software set up the call sound, so **call sound on other phones is untested**. The rest was tested against a simulated modem. **Do not rely on it for emergency calls**: keep another working phone or phone app. Reports from real phones are very welcome.
 
 | | | | |
 |---|---|---|---|
@@ -16,6 +16,7 @@ A phone app for Linux phones: make and answer calls, with favorites, call histor
 - Contacts of its own, import from vCard files, and the contacts of GNOME Contacts (read only)
 - Blocks chosen numbers, hidden callers, or everybody who is not a contact. Blocking pauses for two days after an emergency call, so they can ring back
 - Blacks out the app while the phone is held to an ear, if the phone has a proximity sensor
+- Message buttons open your app for text messages, such as Chatty. Without one, they are hidden
 - `tel:` links open the keypad with the number filled in. Nothing is dialled until you press the button
 
 ## Install
@@ -46,10 +47,13 @@ The sound card has to be switched to its phone call setup during a call. WirePlu
 ## Not there yet
 
 - Bluetooth headsets in calls
+- Emergency alerts (severe weather, AMBER alerts)
 - Voicemail notices (you can save your voicemail number and call it)
 - Calls on the lock screen, apart from the notification with its Answer and Decline buttons
 - Choosing between two SIM cards
 - Translations and a light theme
+
+Text calls (typing instead of talking) are left out on purpose: every phone handles call sound differently.
 
 ## If something does not work
 

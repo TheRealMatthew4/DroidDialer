@@ -50,8 +50,8 @@ window.msg { background: #1b1b1f; }
 .msg button.ctl { min-width: 104px; min-height: 76px; border-radius: 38px; background: #46464f; }
 .msg button.ctl.on { background: #dbe1ff; color: #1f2d55; border-radius: 22px; }
 .msg button.end { background: #dc362e; color: #fff; border-radius: 40px; min-height: 80px; min-width: 200px; }
-.msg button.answer { background: #35a853; color: #fff; border-radius: 40px; min-height: 80px; min-width: 130px; }
-.msg button.decline { background: #dc362e; color: #fff; border-radius: 40px; min-height: 80px; min-width: 130px; }
+.msg button.answer { background: #35a853; color: #fff; border-radius: 40px; min-height: 80px; min-width: 106px; }
+.msg button.decline { background: #dc362e; color: #fff; border-radius: 40px; min-height: 80px; min-width: 106px; }
 .msg button.tabtext { font-size: 15px; }
 """
 
@@ -117,7 +117,8 @@ class Window(M.Base):
         self.ending = 0                                      # when we hung up, until the service agrees
         self.dialog_layer = None
 
-        self.stack = Gtk.Stack(vexpand=True, vhomogeneous=False)
+        # as large as the page on show, not the largest one
+        self.stack = Gtk.Stack(vexpand=True, vhomogeneous=False, hhomogeneous=False)
         self.root = Gtk.Overlay(child=self.stack)
         self.set_child(self.root)
         self.pages = {}
@@ -533,8 +534,9 @@ class Window(M.Base):
             if not self.contact(number):
                 rows += [("person_add", "Create new contact", lambda: self.edit_contact(None, number)),
                          ("person", "Add to a contact", lambda: self.add_to_contact(number))]
-            rows += [("chat", "Send a message", lambda: self.message(number)),
-                     ("block", "Unblock number" if self.blocked(number) else "Block number",
+            if self.can_text():
+                rows += [("chat", "Send a message", lambda: self.message(number))]
+            rows += [("block", "Unblock number" if self.blocked(number) else "Block number",
                       lambda: self.block_number(number)),
                      ("info", "Call details", lambda: self.show("details", number))]
             for ic, text, cb in rows:
@@ -643,7 +645,8 @@ class Window(M.Base):
                                            lambda c=c: self.show("contact", c["id"])))
         if re.fullmatch(r"\+?[0-9 ()\-.*#]{2,}", typed):
             col.append(self.person_row("Call " + typed, "", lambda: self.call(typed), badge("call")))
-            col.append(self.person_row("Send SMS", "", lambda: self.message(typed), badge("chat")))
+            if self.can_text():
+                col.append(self.person_row("Send SMS", "", lambda: self.message(typed), badge("chat")))
         self.results.append(scroller(col))
 
     # ---- contacts
@@ -667,11 +670,11 @@ class Window(M.Base):
         col.append(label(self.shown(c["name"]), "caller", xalign=0.5, wrap=True, margin_top=10, margin_bottom=10))
         row = box(spacing=8, homogeneous=True)
         for ic, text, cb in (("call", "Call", lambda: self.call(c["number"])),
-                             ("chat", "Message", lambda: self.message(c["number"]))):
+                             ("chat", "Message", lambda: self.message(c["number"])))[:2 if self.can_text() else 1]:
             row.append(button(box(icon(ic), label(text, xalign=0.5), v=True, spacing=6), cb, "card"))
         col.append(row)
         col.append(button(box(box(label(pretty(c["number"]), "row1"), label("Mobile", "sub"), v=True,
-                                  hexpand=True), icon("chat", 20)), lambda: self.message(c["number"]), "card",
+                                  hexpand=True), icon("call", 20)), lambda: self.call(c["number"]), "card",
                           margin_top=10))
         recent = [x for x in reversed(self.calls) if key(x["number"]) == key(c["number"])][:3]
         if recent:
@@ -732,12 +735,15 @@ class Window(M.Base):
         self.pick_contact("Add to a contact",
                           lambda c: self.send(cmd="contact_save", id=c["id"], name=c["name"], number=number), own=True)
 
+    def can_text(self):
+        """Is there an app for text messages, such as Chatty? Without one, its buttons are left out."""
+        return Gio.AppInfo.get_default_for_uri_scheme("sms") is not None
+
     def message(self, number):
-        """In whatever app handles text messages here, such as Chatty."""
         try:
             Gio.AppInfo.launch_default_for_uri("sms:" + re.sub(r"[^0-9+]", "", number), None)
-        except GLib.Error:
-            self.dialog("Can't send a message", "No app for text messages was found.", [("OK", None)])
+        except GLib.Error as e:
+            self.dialog("Can't send a message", e.message, [("OK", None)])
 
     def block_number(self, number):
         if self.blocked(number):
@@ -786,7 +792,8 @@ class Window(M.Base):
                                              badge("person_add")))
                 above.append(self.person_row("Add to a contact", "", lambda: self.add_to_contact(n),
                                              badge("person_add")))
-            above.append(self.person_row("Send SMS", "", lambda: self.message(n), badge("chat")))
+            if self.can_text():
+                above.append(self.person_row("Send SMS", "", lambda: self.message(n), badge("chat")))
         low = box(v=True, spacing=8, cls="sheet")
         erase = ibutton("backspace", lambda: (setattr(self, "typed", self.typed[:-1]), self.refresh()))
         held(erase, lambda: (setattr(self, "typed", ""), GLib.idle_add(lambda: self.refresh() and False)))
@@ -894,7 +901,8 @@ class Window(M.Base):
         elif s["call"] == "active":
             cells += [self.control("add_call", "Add call", self.add_call),
                       self.control("pause", "Hold", lambda: self.send(cmd="hold"), s.get("onhold"))]
-        cells.append(self.control("chat", "Message", lambda: self.message(number)))
+        if self.can_text():
+            cells.append(self.control("chat", "Message", lambda: self.message(number)))
         for i, w in enumerate(cells):
             grid.attach(w, i % 3, i // 3, 1, 1)
         page.append(grid)
@@ -904,6 +912,8 @@ class Window(M.Base):
     def send_tone(self, k):
         if k != "+":
             self.send(cmd="dtmf", key=k)
+            if self.prefs.get("keypad_tones", True):         # the network makes the tone the other side hears
+                tone(k)
             self.dtmf += k
             self.refresh()
 

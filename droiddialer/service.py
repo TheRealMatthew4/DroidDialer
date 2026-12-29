@@ -19,8 +19,13 @@ def log(*a):
     print(*a, flush=True)
 
 def plain(e):
-    """The readable part of a D-Bus error."""
-    return re.sub(r"^GDBus\.Error:[\w.]+:\s*", "", e.message)
+    """The readable part of a D-Bus error, on one line."""
+    return " ".join(re.sub(r"^GDBus\.Error:[\w.]+:\s*", "", e.message).split())
+
+def short(what, why):
+    """For the screen: the reason too if it is brief. What a modem says word for word is left to the log."""
+    why = re.sub(r"^(Failed|Unknown error|Couldn't \w+ the call):\s*", "", why)
+    return "%s: %s" % (what, why) if len(why) <= 60 and "+" not in why else what
 
 class Call:
     def __init__(self, path, proxy):
@@ -115,7 +120,7 @@ class Service:
         self.ask(call.path, CALL, method, args, done, failed or self.trouble)
 
     def trouble(self, why):
-        self.push(note=why)
+        self.push(note=short("That did not work", why))
 
     def voice_signal(self, _manager, obj, iface, _sender, name, args):
         if obj.get_object_path() == self.path and iface.get_interface_name() == VOICE:
@@ -179,7 +184,7 @@ class Service:
     def having(self, *states):
         return [c for c in self.calls.values() if c.state in states and not c.blocked]
 
-    def update(self):
+    def update(self, **more):
         """Work out what the calls add up to, and bring the sound, the ringing and the app in line."""
         active, held = self.having(ACTIVE), self.having(HELD)
         going = self.having(DIALING, RINGING_OUT) + [c for c in self.having(UNKNOWN) if not c.incoming]
@@ -209,6 +214,7 @@ class Service:
             self.audio, self.muted, self.output = None, False, "earpiece"
             new.update(output="earpiece", outputs=["earpiece", "speaker"])
         new["muted"] = self.muted
+        new.update(more)
         if busy and not self.refreshing:
             self.refreshing = GLib.timeout_add(1500, self.follow)
         self.push(**new)
@@ -466,8 +472,7 @@ class Service:
         self.dialling = number
         def failed(why):
             self.dialling = None
-            self.update()
-            self.push(note="Could not call: " + why)
+            self.update(note=short("Could not call", why))
         def made(r):
             path = r[0]
             def started(_r):
@@ -507,10 +512,10 @@ class Service:
 
     def text(self, number, text):
         def made(r):
-            self.ask(r[0], MM + ".Sms", "Send", None, None, lambda why: self.push(note="The message was not sent: " + why))
+            self.ask(r[0], MM + ".Sms", "Send", None, None, lambda why: self.push(note=short("The message was not sent", why)))
         self.ask(self.path, MM + ".Modem.Messaging", "Create", GLib.Variant("(a{sv})", ({
             "number": GLib.Variant("s", number), "text": GLib.Variant("s", text)},)), made,
-            lambda why: self.push(note="The message was not sent: " + why), "(o)")
+            lambda why: self.push(note=short("The message was not sent", why)), "(o)")
 
     def close(self):
         """Leave the sound and the screen as they were."""

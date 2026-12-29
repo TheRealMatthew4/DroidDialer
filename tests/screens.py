@@ -32,6 +32,8 @@ send(cmd="answer"); shot("call", 1.5); send(cmd="output", to="speaker"); shot("s
 phone.ear(True); shot("ear-speaker"); send(cmd="output", to="earpiece"); shot("ear", 1.8); phone.ear(False)
 phone.ring("+15555550102"); shot("waiting", 1.0); send(cmd="answer"); shot("two-calls", 1.0)
 send(cmd="hangup"); time.sleep(.5); send(cmd="hangup"); shot("ended", .8)
+phone.refuse, phone.why = "Start", "X" * 55
+send(cmd="dial", number="5555550177"); shot("refused", 1.0); tab("recents"); shot("after", 3.5)      # still as wide as the screen?
 print("app running:", ui.poll() is None, "service running:", svc.poll() is None, flush=True)
 ui.terminate(); svc.terminate(); ui.wait(); svc.wait()
 os._exit(0)

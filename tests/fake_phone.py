@@ -56,6 +56,7 @@ class Phone:
                       "Sim": V("o", "/org/freedesktop/ModemManager1/SIM/0")}
         self.sim = {"EmergencyNumbers": V("as", ["555911"])}
         self.present, self.refuse, self.near = True, "", False
+        self.why = "refused by the network"
         self.put(system, "/org/freedesktop/ModemManager1", "org.freedesktop.DBus.ObjectManager")
         for iface in (MM + ".Modem", MM + ".Modem.Voice", MM + ".Modem.Messaging"):
             self.put(system, self.MODEM, iface)
@@ -143,7 +144,7 @@ class Phone:
         now = lambda *states: [p for p in self.calls if self.st(p) in states]
         out = None
         if self.refuse == name:
-            return inv.return_dbus_error(MM + ".Error.Core.Failed", "refused by the network")
+            return inv.return_dbus_error(MM + ".Error.Core.Failed", self.why)
         if name == "GetManagedObjects":
             out = V("(a{oa{sa{sv}}})", (self.managed(),))
         elif name == "ListCalls":
