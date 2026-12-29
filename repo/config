@@ -1,0 +1,11 @@
+[core]
+repo_version=1
+mode=archive-z2
+indexed-deltas=true
+
+[flatpak]
+title=DroidDialer
+comment=A phone app for Linux phones
+homepage=https://github.com/TheRealMatthew4/DroidDialer
+default-branch=stable
+gpg-keys=mDMEazQvjBYJKwYBBAHaRw8BAQdA6/BcHn1kJrUsQO+XAdaRm0zvbVSJ1rNbfIUCvcX/yVe0H0Ryb2lkRGlhbGVyIEZsYXRwYWsgc2lnbmluZyBrZXmIkwQTFgoAOxYhBIKQXTTKEcZgcHW/KEevl9Ew5iZVBQJrNC+MAhsDBQsJCAcCAiICBhUKCQgLAgQWAgMBAh4HAheAAAoJEEevl9Ew5iZVof0BAK5uKP7vqosN8fTEROKHWrCs7vjC11Uw50gTEDPQd6BAAQDpu+pmUd44JmfxD5mEzy97HumKLuQOTBTCN6ymc482CQ==
